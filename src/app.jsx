@@ -1,31 +1,35 @@
-import '@tarojs/async-await'
-import Taro, { Component } from '@tarojs/taro'
-import { Provider } from '@tarojs/redux'
-import Index from './pages/index'
+// src/app.jsx
+import { Component } from 'react'
+import { Provider } from 'react-redux'
 import store from './store'
 import './app.less'
 
 class App extends Component {
-
-  config = {
-    pages: [
-      'pages/index/index'
-    ],
-    window: {
-      backgroundTextStyle: 'light',
-      navigationBarBackgroundColor: '#efcc19',
-      navigationBarTextStyle: 'black',
-    }
+  componentDidMount() {
+    // 可以在这里进行初始化操作
+    console.log('App mounted')
   }
 
-  // 在 App 类中的 render() 函数没有实际作用，请勿修改此函数
-  render () {
+  componentDidShow() {
+    // 小程序端的生命周期
+  }
+
+  componentDidHide() {
+    // 小程序端的生命周期
+  }
+
+  componentDidCatchError() {
+    // 小程序端的生命周期
+  }
+
+  // this.props.children 将包含所有页面组件
+  render() {
     return (
       <Provider store={store}>
-        <Index />
+        {this.props.children}
       </Provider>
     )
   }
 }
 
-Taro.render(<App />, document.getElementById('app'))
+export default App

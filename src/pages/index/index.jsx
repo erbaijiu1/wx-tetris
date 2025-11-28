@@ -1,81 +1,99 @@
-import Taro, { Component } from '@tarojs/taro'
+// src/pages/index/index.jsx
 import { View } from '@tarojs/components'
-import { connect } from '@tarojs/redux'
-import propTypes from 'prop-types';
-import classnames from 'classnames';
-import Decorate from '../../components/decorate';
-import Matrix from '../../components/matrix';
-import Logo from '../../components/logo';
-import Number from '../../components/number';
-import Next from '../../components/next';
-import Music from '../../components/music';
-import Pause from '../../components/pause';
-import Point from '../../components/point';
-import Keyboard from '../../components/keyboard';
-import { i18n, lan } from '../../unit/const';
-import './index.less';
+import React, { Component } from 'react'
+import { connect } from 'react-redux'
+import propTypes from 'prop-types'
+import classnames from 'classnames'
+import Decorate from '../../components/decorate'
+import Matrix from '../../components/matrix'
+import Logo from '../../components/logo'
+import Number from '../../components/number'
+import Next from '../../components/next'
+import Music from '../../components/music'
+import Pause from '../../components/pause'
+import Point from '../../components/point'
+import Keyboard from '../../components/keyboard'
+import { i18n, lan } from '../../unit/const'
+import './index.less'
 
-@connect((state) => ({
-  pause: state.get('pause'),
-  music: state.get('music'),
-  matrix: state.get('matrix'),
-  next: state.get('next'),
-  cur: state.get('cur'),
-  speedStart: state.get('speedStart'),
-  speedRun: state.get('speedRun'),
-  startLines: state.get('startLines'),
-  clearLines: state.get('clearLines'),
-  points: state.get('points'),
-  max: state.get('max'),
-  reset: state.get('reset'),
-  drop: state.get('drop'),
-  keyboard: state.get('keyboard'),
-}))
 class Index extends Component {
+  render() {
+    const {
+      pause,
+      music,
+      matrix,
+      next,
+      cur,
+      speedStart,
+      speedRun,
+      startLines,
+      clearLines,
+      points,
+      max,
+      reset,
+      drop,
+      keyboard
+    } = this.props
 
-  config = {
-    disableScroll: true,
-  }
-
-  render () {
     return (
       <View className='app'>
-        <View className={classnames({ 'rect': true, 'drop': this.props.drop })}>
+        <View className={classnames({ 'rect': true, 'drop': drop })}>
           <Decorate />
           <View className='screen'>
             <View className='panel'>
               <Matrix
-                matrix={this.props.matrix}
-                cur={this.props.cur}
-                reset={this.props.reset}
+                matrix={matrix}
+                cur={cur}
+                reset={reset}
               />
-              <Logo cur={!!this.props.cur} reset={this.props.reset} />
+              <Logo cur={!!cur} reset={reset} />
               <View className='state'>
-                <Point cur={!!this.props.cur} point={this.props.points} max={this.props.max} />
-                <View className='p'>{this.props.cur ? i18n.cleans[lan] : i18n.startLine[lan]}</View>
-                <Number number={this.props.cur ? this.props.clearLines : this.props.startLines} />
+                <Point cur={!!cur} point={points} max={max} />
+                <View className='p'>{cur ? i18n.cleans[lan] : i18n.startLine[lan]}</View>
+                <Number number={cur ? clearLines : startLines} />
                 <View className='p'>{i18n.level[lan]}</View>
                 <Number
-                  number={this.props.cur ? this.props.speedRun : this.props.speedStart}
+                  number={cur ? speedRun : speedStart}
                   length={1}
                 />
                 <View className='p'>{i18n.next[lan]}</View>
-                <Next data={this.props.next} />
+                <Next data={next} />
                 <View className='bottom'>
-                  <Music data={this.props.music} />
-                  <Pause data={this.props.pause} />
+                  <Music data={music} />
+                  <Pause data={pause} />
                   <Number time />
                 </View>
               </View>
             </View>
           </View>
         </View>
-        <Keyboard keyboard={this.props.keyboard} />
+        <Keyboard keyboard={keyboard} />
       </View>
     )
   }
 }
 
+// 使用 connect 函数而不是装饰器
+const mapStateToProps = (state) => ({
+  pause: state.get ? state.get('pause') : state.pause,
+  music: state.get ? state.get('music') : state.music,
+  matrix: state.get ? state.get('matrix') : state.matrix,
+  next: state.get ? state.get('next') : state.next,
+  cur: state.get ? state.get('cur') : state.cur,
+  speedStart: state.get ? state.get('speedStart') : state.speedStart,
+  speedRun: state.get ? state.get('speedRun') : state.speedRun,
+  startLines: state.get ? state.get('startLines') : state.startLines,
+  clearLines: state.get ? state.get('clearLines') : state.clearLines,
+  points: state.get ? state.get('points') : state.points,
+  max: state.get ? state.get('max') : state.max,
+  reset: state.get ? state.get('reset') : state.reset,
+  drop: state.get ? state.get('drop') : state.drop,
+  keyboard: state.get ? state.get('keyboard') : state.keyboard,
+})
+
+export default connect(mapStateToProps)(Index)
+
+// 保持 prop-types 验证
 Index.propTypes = {
   music: propTypes.bool.isRequired,
   pause: propTypes.bool.isRequired,
@@ -92,6 +110,4 @@ Index.propTypes = {
   reset: propTypes.bool.isRequired,
   drop: propTypes.bool.isRequired,
   keyboard: propTypes.object.isRequired,
-};
-
-export default Index
+}

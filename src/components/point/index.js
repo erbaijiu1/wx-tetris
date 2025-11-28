@@ -1,4 +1,6 @@
-import Taro, { useState, useEffect } from '@tarojs/taro';
+// src/components/point/index.js
+import Taro from '@tarojs/taro';
+import { useState, useEffect } from 'react'; // 从 react 导入 Hooks
 import propTypes from 'prop-types';
 import { View } from '@tarojs/components';
 import BaseFunctionComponent from '../common/BaseFunctionComponent';
@@ -10,21 +12,24 @@ const DF = i18n.point[lan];
 const ZDF = i18n.highestScore[lan];
 const SLDF = i18n.lastRound[lan];
 
-// 自定义和Hook，更新多个变量
+// 自定义 Hook，更新多个变量
 const usePointInfo = (initLabel = '', initNumber = 0) => {
   const [label, setLabel] = useState(initLabel);
   const [number, setNumber] = useState(initNumber);
+  
   const setPointInfo = (pointInfo) => {
     setLabel(pointInfo.label);
     setNumber(pointInfo.number);
-  }
-  return [{label, number}, setPointInfo];
-}
+  };
+  
+  return [{ label, number }, setPointInfo];
+};
 
 const onChange = (cur, point, max, setPointInfo) => {
   clearInterval(Point.timeout);
+  
   if (cur) { // 在游戏进行中
-    setPointInfo({ label: point >= max ? ZDF : DF, number: point })
+    setPointInfo({ label: point >= max ? ZDF : DF, number: point });
   } else { // 游戏未开始
     const toggle = () => { // 最高分与上轮得分交替出现
       setPointInfo({ label: SLDF, number: point });
@@ -40,20 +45,22 @@ const onChange = (cur, point, max, setPointInfo) => {
       setPointInfo({ label: ZDF, number: max });
     }
   }
-}
+};
 
 const Point = ({ cur, point, max }) => {
   const [pointInfo, setPointInfo] = usePointInfo();
+  
   useEffect(() => {
     onChange(cur, point, max, setPointInfo);
   }, [cur, point, max, setPointInfo]);
+  
   return (
     <View>
-      <View className='p'>{ pointInfo.label }</View>
+      <View className='p'>{pointInfo.label}</View>
       <Number number={pointInfo.number} />
     </View>
-  )
-}
+  );
+};
 
 Point.statics = {
   timeout: null,
@@ -66,4 +73,3 @@ Point.propTypes = {
 };
 
 export default BaseFunctionComponent(Point);
-

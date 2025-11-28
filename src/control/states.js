@@ -1,96 +1,108 @@
-import { List } from 'immutable';
 import store from '../store';
 import { want, isClear, isOver } from '../unit';
 import actions from '../actions';
 import { speeds, blankLine, blankMatrix, clearPoints, eachLines } from '../unit/const';
 import { music } from '../unit/music';
 
-
-const getStartMatrix = (startLines) => { // 生成startLines
-  const getLine = (min, max) => { // 返回标亮个数在min~max之间一行方块, (包含边界)
-    const count = parseInt((((max - min) + 1) * Math.random()) + min, 10);
+const getStartMatrix = (startLines) => {
+  const getLine = (min, max) => {
+    const count = Math.floor(((max - min + 1) * Math.random()) + min);
     const line = [];
-    for (let i = 0; i < count; i++) { // 插入高亮
+    for (let i = 0; i < count; i++) {
       line.push(1);
     }
-    for (let i = 0, len = 10 - count; i < len; i++) { // 在随机位置插入灰色
-      const index = parseInt(((line.length + 1) * Math.random()), 10);
+    for (let i = 0, len = 10 - count; i < len; i++) {
+      const index = Math.floor((line.length + 1) * Math.random());
       line.splice(index, 0, 0);
     }
 
-    return List(line);
+    return [...line]; // 替换 List(line) 为普通数组
   };
-  let startMatrix = List([]);
+  
+  let startMatrix = []; // 替换 List([]) 为普通数组
 
   for (let i = 0; i < startLines; i++) {
-    if (i <= 2) { // 0-3
-      startMatrix = startMatrix.push(getLine(5, 8));
-    } else if (i <= 6) { // 4-6
-      startMatrix = startMatrix.push(getLine(4, 9));
-    } else { // 7-9
-      startMatrix = startMatrix.push(getLine(3, 9));
+    if (i <= 2) {
+      startMatrix = [...startMatrix, getLine(5, 8)];
+    } else if (i <= 6) {
+      startMatrix = [...startMatrix, getLine(4, 9)];
+    } else {
+      startMatrix = [...startMatrix, getLine(3, 9)];
     }
   }
-  for (let i = 0, len = 20 - startLines; i < len; i++) { // 插入上部分的灰色
-    startMatrix = startMatrix.unshift(List(blankLine));
+  
+  for (let i = 0, len = 20 - startLines; i < len; i++) {
+    startMatrix = [[...blankLine], ...startMatrix]; // 替换 unshift
   }
+  
   return startMatrix;
 };
 
 const states = {
-  // 自动下落setTimeout变量
   fallInterval: null,
 
-  // 游戏开始
   start: () => {
     if (music.start) {
       music.start();
     }
     const state = store.getState();
     states.dispatchPoints(0);
-    store.dispatch(actions.speedRun(state.get('speedStart')));
-    const startLines = state.get('startLines');
+    store.dispatch(actions.speedRun(state.speedStart)); // 替换 get
+    const startLines = state.startLines; // 替换 get
     const startMatrix = getStartMatrix(startLines);
     store.dispatch(actions.matrix(startMatrix));
-    store.dispatch(actions.moveBlock({ type: state.get('next') }));
+    store.dispatch(actions.moveBlock({ type: state.next })); // 替换 get
     store.dispatch(actions.nextBlock());
     states.auto();
   },
 
-  // 自动下落
   auto: (timeout) => {
-    const out = (timeout < 0 ? 0 : timeout);
+    const out = timeout < 0 ? 0 : timeout;
     let state = store.getState();
-    let cur = state.get('cur');
+    let cur = state.cur; // 替换 get
+    
     const fall = () => {
       state = store.getState();
-      cur = state.get('cur');
+      cur = state.cur; // 替换 get
       const next = cur.fall();
-      if (want(next, state.get('matrix'))) {
+      if (want(next, state.matrix)) { // 替换 get
         store.dispatch(actions.moveBlock(next));
-        states.fallInterval = setTimeout(fall, speeds[state.get('speedRun') - 1]);
+        states.fallInterval = setTimeout(fall, speeds[state.speedRun - 1]); // 替换 get
       } else {
-        let matrix = state.get('matrix');
+        let matrix = state.matrix; // 替换 get
         const shape = cur && cur.shape;
         const xy = cur && cur.xy;
-        shape.forEach((m, k1) => (
-          m.forEach((n, k2) => {
-            if (n && xy.get(0) + k1 >= 0) { // 竖坐标可以为负
-              let line = matrix.get(xy.get(0) + k1);
-              line = line.set(xy.get(1) + k2, 1);
-              matrix = matrix.set(xy.get(0) + k1, line);
-            }
-          })
-        ));
+        
+        if (shape && xy) {
+          shape.forEach((m, k1) => {
+            m.forEach((n, k2) => {
+              if (n && xy[0] + k1 >= 0) {
+                // 不可变更新行
+                const line = [
+                  ...matrix[xy[0] + k1].slice(0, xy[1] + k2),
+                  1,
+                  ...matrix[xy[0] + k1].slice(xy[1] + k2 + 1)
+                ];
+                
+                // 不可变更新矩阵
+                matrix = [
+                  ...matrix.slice(0, xy[0] + k1),
+                  line,
+                  ...matrix.slice(xy[0] + k1 + 1)
+                ];
+              }
+            });
+          });
+        }
+        
         states.nextAround(matrix);
       }
     };
+    
     clearTimeout(states.fallInterval);
-    states.fallInterval = setTimeout(fall,
-      out === undefined ? speeds[state.get('speedRun') - 1] : out);
+    states.fallInterval = setTimeout(fall, out === undefined ? speeds[state.speedRun - 1] : out);
   },
 
-  // 一个方块结束, 触发下一个
   nextAround: (matrix, stopDownTrigger) => {
     clearTimeout(states.fallInterval);
     store.dispatch(actions.lock(true));
@@ -99,7 +111,7 @@ const states = {
       stopDownTrigger();
     }
 
-    const addPoints = (store.getState().get('points') + 10) + ((store.getState().get('speedRun') - 1) * 2); // 速度越快, 得分越高
+    const addPoints = (store.getState().points + 10) + ((store.getState().speedRun - 1) * 2);
 
     states.dispatchPoints(addPoints);
 
@@ -118,13 +130,12 @@ const states = {
     }
     setTimeout(() => {
       store.dispatch(actions.lock(false));
-      store.dispatch(actions.moveBlock({ type: store.getState().get('next') }));
+      store.dispatch(actions.moveBlock({ type: store.getState().next }));
       store.dispatch(actions.nextBlock());
       states.auto();
     }, 100);
   },
 
-  // 暂停
   pause: (isPause) => {
     store.dispatch(actions.pause(isPause));
     if (isPause) {
@@ -134,32 +145,36 @@ const states = {
     states.auto();
   },
 
-  // 消除行
   clearLines: (matrix, lines) => {
     const state = store.getState();
-    let newMatrix = matrix;
+    let newMatrix = [...matrix]; // 创建副本
+    
     lines.forEach(n => {
-      newMatrix = newMatrix.splice(n, 1);
-      newMatrix = newMatrix.unshift(List(blankLine));
+      newMatrix = [
+        ...newMatrix.slice(0, n),
+        ...newMatrix.slice(n + 1)
+      ];
+      newMatrix = [[...blankLine], ...newMatrix];
     });
+    
     store.dispatch(actions.matrix(newMatrix));
-    store.dispatch(actions.moveBlock({ type: state.get('next') }));
+    store.dispatch(actions.moveBlock({ type: state.next }));
     store.dispatch(actions.nextBlock());
     states.auto();
     store.dispatch(actions.lock(false));
-    const clearLines = state.get('clearLines') + lines.length;
-    store.dispatch(actions.clearLines(clearLines)); // 更新消除行
-
-    const addPoints = store.getState().get('points') + clearPoints[lines.length - 1]; // 一次消除的行越多, 加分越多
+    
+    const clearLines = state.clearLines + lines.length;
+    store.dispatch(actions.clearLines(clearLines));
+    
+    const addPoints = store.getState().points + clearPoints[lines.length - 1];
     states.dispatchPoints(addPoints);
 
-    const speedAdd = Math.floor(clearLines / eachLines); // 消除行数, 增加对应速度
-    let speedNow = state.get('speedStart') + speedAdd;
+    const speedAdd = Math.floor(clearLines / eachLines);
+    let speedNow = state.speedStart + speedAdd;
     speedNow = speedNow > 6 ? 6 : speedNow;
     store.dispatch(actions.speedRun(speedNow));
   },
 
-  // 游戏结束, 触发动画
   overStart: () => {
     clearTimeout(states.fallInterval);
     store.dispatch(actions.lock(true));
@@ -167,7 +182,6 @@ const states = {
     store.dispatch(actions.pause(false));
   },
 
-  // 游戏结束动画完成
   overEnd: () => {
     store.dispatch(actions.matrix(blankMatrix));
     store.dispatch(actions.moveBlock({ reset: true }));
@@ -176,10 +190,9 @@ const states = {
     store.dispatch(actions.clearLines(0));
   },
 
-  // 写入分数
-  dispatchPoints: (point) => { // 写入分数, 同时判断是否创造最高分
+  dispatchPoints: (point) => {
     store.dispatch(actions.points(point));
-    if (point > 0 && point > store.getState().get('max')) {
+    if (point > 0 && point > store.getState().max) {
       store.dispatch(actions.max(point));
     }
   },

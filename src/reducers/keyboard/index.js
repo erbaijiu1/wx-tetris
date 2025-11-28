@@ -1,4 +1,4 @@
-import { combineReducers } from 'redux-immutable';
+import { combineReducers } from 'redux';
 import drop from './drop';
 import down from './down';
 import left from './left';

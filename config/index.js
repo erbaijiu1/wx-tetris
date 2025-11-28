@@ -9,60 +9,54 @@ const config = {
   },
   sourceRoot: 'src',
   outputRoot: 'dist',
-  plugins: {
-    babel: {
-      sourceMap: true,
-      presets: [
-        ['env', {
-          modules: false
-        }]
-      ],
-      plugins: [
-        'transform-decorators-legacy',
-        'transform-class-properties',
-        'transform-object-rest-spread'
-      ]
-    }
-  },
-  defineConstants: {
-  },
+  framework: 'react',
+  compiler: 'webpack5',
+  plugins: [
+    '@tarojs/plugin-framework-react',
+    '@tarojs/plugin-platform-weapp',
+    '@tarojs/plugin-platform-h5',
+    '@tarojs/plugin-less',
+  ],
+  defineConstants: {},
   copy: {
-    patterns: [
-    ],
-    options: {
-    }
+    patterns: [],
+    options: {}
   },
-  weapp: {
-    module: {
-      postcss: {
-        autoprefixer: {
-          enable: true,
-          config: {
-            browsers: [
-              'last 3 versions',
-              'Android >= 4.1',
-              'ios >= 8'
-            ]
-          }
-        },
-        pxtransform: {
-          enable: true,
-          config: {
-
-          }
-        },
-        url: {
-          enable: true,
-          config: {
-            limit: 10240 // 设定转换尺寸上限
-          }
-        },
-        cssModules: {
-          enable: false, // 默认为 false，如需使用 css modules 功能，则设为 true
-          config: {
-            namingPattern: 'module', // 转换模式，取值为 global/module
-            generateScopedName: '[name]__[local]___[hash:base64:5]'
-          }
+  mini: {
+    postcss: {
+      autoprefixer: {
+        enable: true,
+        config: {
+          browsers: [
+            'last 3 versions',
+            'Android >= 4.1',
+            'ios >= 8'
+          ]
+        }
+      },
+      pxtransform: {
+        enable: true,
+        config: {
+          designWidth: 750, // 关键配置：添加 designWidth
+          deviceRatio: {    // 关键配置：添加 deviceRatio
+            '640': 2.34 / 2,
+            '750': 1,
+            '828': 1.81 / 2
+          },
+          selectorBlackList: ['body', 'keyboard']
+        }
+      },
+      url: {
+        enable: true,
+        config: {
+          limit: 10240
+        }
+      },
+      cssModules: {
+        enable: false,
+        config: {
+          namingPattern: 'module',
+          generateScopedName: '[name]__[local]___[hash:base64:5]'
         }
       }
     }
@@ -70,26 +64,53 @@ const config = {
   h5: {
     publicPath: '/',
     staticDirectory: 'static',
-    module: {
-      postcss: {
-        autoprefixer: {
-          enable: true,
-          config: {
-            browsers: [
-              'last 3 versions',
-              'Android >= 4.1',
-              'ios >= 8'
-            ]
-          }
-        },
-        cssModules: {
-          enable: false, // 默认为 false，如需使用 css modules 功能，则设为 true
-          config: {
-            namingPattern: 'module', // 转换模式，取值为 global/module
-            generateScopedName: '[name]__[local]___[hash:base64:5]'
+    postcss: {
+      autoprefixer: {
+        enable: true,
+        config: {
+          browsers: [
+            'last 3 versions',
+            'Android >= 4.1',
+            'ios >= 8'
+          ]
+        }
+      },
+      pxtransform: { // 关键配置：添加 pxtransform 配置
+        enable: true,
+        config: {
+          designWidth: 750, // 关键配置：添加 designWidth
+          deviceRatio: {    // 关键配置：添加 deviceRatio
+            '640': 2.34 / 2,
+            '750': 1,
+            '828': 1.81 / 2
           }
         }
+      },
+      cssModules: {
+        enable: false,
+        config: {
+          namingPattern: 'module',
+          generateScopedName: '[name]__[local]___[hash:base64:5]'
+        }
       }
+    },
+    webpackChain(chain, webpack) {
+      // 配置静态资源处理
+      chain.module
+        .rule('file')
+        .test(/\.(png|jpe?g|gif|svg|woff|woff2|eot|ttf|otf)$/i)
+        .use('file-loader')
+          .loader('file-loader')
+          .options({
+            name: '[name].[ext]?[hash]'
+          })
+      
+      // 确保解析 .jsx 文件
+      chain.resolve.extensions
+        .add('.js')
+        .add('.jsx')
+        .add('.ts')
+        .add('.tsx')
     }
   }
 }

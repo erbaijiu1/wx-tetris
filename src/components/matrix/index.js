@@ -1,6 +1,5 @@
 /* eslint-disable react/react-in-jsx-scope */
 import { View, Text } from '@tarojs/components';
-import { List } from 'immutable';
 import classnames from 'classnames';
 import propTypes from 'prop-types';
 import BaseClassComponent from '../common/BaseClassComponent';
@@ -15,8 +14,9 @@ export default class Matrix extends BaseClassComponent {
     clearLines: false,
     animateColor: 2,
     isOver: false,
-    overState: List([]),
+    overState: [], // 使用普通数组代替 List([])
   };
+  
   componentWillReceiveProps(nextProps) {
     const clears = isClear(nextProps.matrix);
     const overs = nextProps.reset;
@@ -31,6 +31,7 @@ export default class Matrix extends BaseClassComponent {
       this.over(nextProps);
     }
   }
+  
   getResult(props = this.props) {
     const cur = props.cur;
     const shape = cur && cur.shape;
@@ -38,41 +39,47 @@ export default class Matrix extends BaseClassComponent {
 
     let matrix = props.matrix;
     const clearLines = this.state.clearLines;
+    
     if (clearLines) {
       const animateColor = this.state.animateColor;
       clearLines.forEach((index) => {
-        matrix = matrix.set(index, List([
-          animateColor,
-          animateColor,
-          animateColor,
-          animateColor,
-          animateColor,
-          animateColor,
-          animateColor,
-          animateColor,
-          animateColor,
-          animateColor,
-        ]));
+        // 替换 matrix.set 为不可变更新
+        matrix = [
+          ...matrix.slice(0, index),
+          Array(10).fill(animateColor),
+          ...matrix.slice(index + 1)
+        ];
       });
     } else if (shape) {
-      shape.forEach((m, k1) => (
+      shape.forEach((m, k1) => {
         m.forEach((n, k2) => {
-          if (n && xy.get(0) + k1 >= 0) { // 竖坐标可以为负
-            let line = matrix.get(xy.get(0) + k1);
+          if (n && xy[0] + k1 >= 0) { // 使用 xy[0] 代替 xy.get(0)
+            let line = matrix[xy[0] + k1];
             let color;
-            if (line.get(xy.get(1) + k2) === 1 && !clearLines) { // 矩阵与方块重合
+            if (line[xy[1] + k2] === 1 && !clearLines) { // 使用 line[index] 代替 line.get(index)
               color = 2;
             } else {
               color = 1;
             }
-            line = line.set(xy.get(1) + k2, color);
-            matrix = matrix.set(xy.get(0) + k1, line);
+            // 不可变更新行
+            line = [
+              ...line.slice(0, xy[1] + k2),
+              color,
+              ...line.slice(xy[1] + k2 + 1)
+            ];
+            // 不可变更新矩阵
+            matrix = [
+              ...matrix.slice(0, xy[0] + k1),
+              line,
+              ...matrix.slice(xy[0] + k1 + 1)
+            ];
           }
-        })
-      ));
+        });
+      });
     }
     return matrix;
   }
+  
   clearAnimate() {
     const anima = (callback) => {
       t(() => {
@@ -99,6 +106,7 @@ export default class Matrix extends BaseClassComponent {
       });
     });
   }
+  
   over(nextProps) {
     let overState = this.getResult(nextProps);
     this.setState({
@@ -107,9 +115,18 @@ export default class Matrix extends BaseClassComponent {
 
     const exLine = (index) => {
       if (index <= 19) {
-        overState = overState.set(19 - index, List(fillLine));
+        // 不可变更新行
+        overState = [
+          ...overState.slice(0, 19 - index),
+          [...fillLine],
+          ...overState.slice(20 - index)
+        ];
       } else if (index >= 20 && index <= 39) {
-        overState = overState.set(index - 20, List(blankLine));
+        overState = [
+          ...overState.slice(0, index - 20),
+          [...blankLine],
+          ...overState.slice(index - 19)
+        ];
       } else {
         states.overEnd();
         return;
@@ -123,39 +140,38 @@ export default class Matrix extends BaseClassComponent {
       t(exLine.bind(null, i), 40 * (i + 1));
     }
   }
+  
   render() {
-    let matrix = List([]);
+    let matrix = [];
     if (this.state.isOver) {
       matrix = this.state.overState;
     } else {
-      matrix = this.getResult() || List([]);
+      matrix = this.getResult() || [];
     }
-    matrix = matrix.toJS()
+    
     return (
       <View className='matrix'>
-      {
-          matrix.map((p, pIndex) => (
-            <View key={pIndex} className='p'>
-              {
-                p.map((e, eIndex) => <Text
-                  className={classnames({
-                    c: e === 1,
-                    d: e === 2,
-                    b: true
-                  })}
-                  key={eIndex}
-                />)
-              }
-            </View>
-          ))
-      }
+        {matrix.map((p, pIndex) => (
+          <View key={pIndex} className='p'>
+            {p.map((e, eIndex) => (
+              <Text
+                className={classnames({
+                  c: e === 1,
+                  d: e === 2,
+                  b: true
+                })}
+                key={eIndex}
+              />
+            ))}
+          </View>
+        ))}
       </View>
     );
   }
 }
 
 Matrix.propTypes = {
-  matrix: propTypes.object.isRequired,
+  matrix: propTypes.array.isRequired,
   cur: propTypes.object,
   reset: propTypes.bool.isRequired,
 };

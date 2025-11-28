@@ -1,119 +1,201 @@
-import Taro from '@tarojs/taro'
-// import store from '../store';
+// src/unit/music.js
+import Taro from '@tarojs/taro';
 
-// export const music = {};
-
-const music = {};
-
-// let timer_fall = null;
-
-(() => {
-  // 使用 Taro.createInnerAudioContext 获取 audio 上下文 context
-  // const context = Taro.createInnerAudioContext();
-  // context.obeyMuteSwitch = false;
-  // context.src = 'https://fdfs.xmcdn.com/group69/M01/0D/F2/wKgMb13WvRni_AcXAAE-5JiIKVY590.m4a';
-  // // context.play();
-  // context.onPlay(() => {
-  //   console.log('开始播放')
-  // })
-  // context.onError((res) => {
-  //   console.log(`errMsg: ${res.errMsg}`)
-  //   console.log(`errCode: ${res.errCode}`)
-  // })
-  // context.onStop((res) => {
-  //   console.log(`onStop: ${res}`);
-  // })
-  // context.onEnded((res) => {
-  //   console.log(`onEnded: ${res}`);
-  // })
+const music = {
+  context: null,
+  initialized: false,
+  timer: {
+    fall: null,
+    start: null,
+    rotate: null,
+    move: null,
+    over: null
+  },
   
-  // music.killStart = () => { // 游戏开始的音乐只播放一次
-  //   music.start = () => {};
-  // };
+  init() {
+    if (this.initialized) return;
+    
+    this.context = Taro.createInnerAudioContext();
+    this.context.obeyMuteSwitch = false;
+    this.context.src = 'https://fdfs.xmcdn.com/group69/M01/0D/F2/wKgMb13WvRni_AcXAAE-5JiIKVY590.m4a';
+    
+    this.context.onPlay(() => {
+      console.log('开始播放')
+    });
+    
+    this.context.onError((res) => {
+      console.error(`音频错误: ${res.errMsg} (code: ${res.errCode})`);
+    });
+    
+    this.initialized = true;
+  },
+  
+  // 游戏开始
+  start() {
+    this.init();
+    if (!this.context) return;
+    
+    if (!this.isEnabled()) return;
+    
+    const startTime = 3.722;
+    const duration = 3.633;
+    this.context.seek(startTime);
+    this.context.play();
+    
+    // 清理之前的定时器
+    if (this.timer.start) {
+      clearTimeout(this.timer.start);
+      this.timer.start = null;
+    }
+    
+    this.timer.start = setTimeout(() => {
+      this.context.stop();
+      this.timer.start = null;
+    }, duration * 1000);
+  },
+  
+  // 消除行
+  clear() {
+    this.init();
+    if (!this.context) return;
+    
+    if (!this.isEnabled()) return;
+    
+    this.context.seek(0.7675);
+  },
+  
+  // 立即下落
+  fall() {
+    this.init();
+    if (!this.context) return;
+    
+    if (!this.isEnabled()) return;
+    
+    const startTime = 1.2558;
+    const duration = 0.3546;
+    
+    // 清理之前的定时器
+    if (this.timer.fall) {
+      clearTimeout(this.timer.fall);
+      this.timer.fall = null;
+    }
+    
+    this.context.seek(startTime);
+    this.context.play();
+    
+    this.timer.fall = setTimeout(() => {
+      this.context.stop();
+      this.timer.fall = null;
+    }, duration * 1000);
+  },
+  
+  // 游戏结束
+  gameover() {
+    this.init();
+    if (!this.context) return;
+    
+    if (!this.isEnabled()) return;
+    
+    const startTime = 8.128;
+    const duration = 1.144;
+    
+    // 清理之前的定时器
+    if (this.timer.over) {
+      clearTimeout(this.timer.over);
+      this.timer.over = null;
+    }
+    
+    this.context.seek(startTime);
+    this.context.play();
+    
+    this.timer.over = setTimeout(() => {
+      this.context.stop();
+      this.timer.over = null;
+    }, duration * 1000);
+  },
+  
+  // 旋转
+  rotate() {
+    this.init();
+    if (!this.context) return;
+    
+    if (!this.isEnabled()) return;
+    
+    const startTime = 2.257;
+    const duration = 0.281;
+    
+    // 清理之前的定时器
+    if (this.timer.rotate) {
+      clearTimeout(this.timer.rotate);
+      this.timer.rotate = null;
+    }
+    
+    this.context.seek(startTime);
+    this.context.play();
+    
+    this.timer.rotate = setTimeout(() => {
+      this.context.stop();
+      this.timer.rotate = null;
+    }, duration * 1000);
+  },
+  
+  // 移动
+  move() {
+    this.init();
+    if (!this.context) return;
+    
+    if (!this.isEnabled()) return;
+    
+    const startTime = 2.909;
+    const duration = 0.24;
+    
+    // 清理之前的定时器
+    if (this.timer.move) {
+      clearTimeout(this.timer.move);
+      this.timer.move = null;
+    }
+    
+    this.context.seek(startTime);
+    this.context.play();
+    
+    this.timer.move = setTimeout(() => {
+      this.context.stop();
+      this.timer.move = null;
+    }, duration * 1000);
+  },
+  
+  // 检查是否启用音乐
+  isEnabled() {
+    // 从 Redux 获取状态
+    // 这里需要根据你的实际 Redux 结构修改
+    try {
+      const state = require('../store').default.getState();
+      return state.music !== false;
+    } catch (e) {
+      console.warn('无法获取音乐状态，使用默认启用');
+      return true;
+    }
+  },
+  
+  // 清理资源
+  destroy() {
+    if (this.context) {
+      this.context.stop();
+      this.context.destroy();
+      this.context = null;
+    }
+    
+    // 清理所有定时器
+    Object.keys(this.timer).forEach(key => {
+      if (this.timer[key]) {
+        clearTimeout(this.timer[key]);
+        this.timer[key] = null;
+      }
+    });
+    
+    this.initialized = false;
+  }
+};
 
-  // music.start = () => { // 游戏开始
-  //   music.killStart();
-  //   if (!store.getState().get('music')) {
-  //     return;
-  //   }
-  //   const startTime = 3.722;
-  //   const duration = 3.633;
-  //   context.seek(startTime);
-  //   context.play();
-  //   let timer_start = setTimeout(() => {
-  //     context.stop();
-  //     if (timer_start) timer_start = null;
-  //   }, duration * 1000);
-  // };
-
-  // music.clear = () => { // 消除方块
-  //   if (!store.getState().get('music')) {
-  //     return;
-  //   }
-  //   context.seek(0, 0, 0.7675);
-  // };
-
-  // music.fall = () => { // 立即下落
-  //   if (!store.getState().get('music')) {
-  //     return;
-  //   }
-  //   if (timer_fall) timer_fall = null;
-  //   const startTime = 1.2558;
-  //   const duration = 0.3546;
-  //   context.seek(startTime);
-  //   context.play();
-  //   timer_fall = setTimeout(() => {
-  //     context.stop();
-  //     if (timer_fall) timer_fall = null;
-  //   }, duration * 1000);
-  // };
-
-  // music.gameover = () => { // 游戏结束
-  //   if (!store.getState().get('music')) {
-  //     return;
-  //   }
-  //   const startTime = 8.128;
-  //   const duration = 1.144;
-  //   context.seek(startTime);
-  //   context.play();
-  //   timer_over = setTimeout(() => {
-  //     context.stop();
-  //     if (timer_over) timer_over = null;
-  //   }, duration * 1000);
-  // };
-
-  // music.rotate = () => { // 旋转
-  //   if (!store.getState().get('music')) {
-  //     return;
-  //   }
-  //   const startTime = 2.257;
-  //   const duration = 0.281;
-  //   context.seek(startTime);
-  //   context.play();
-  //   let timer_rotate = setTimeout(() => {
-  //     context.stop();
-  //     if (timer_rotate) timer_rotate = null;
-  //   }, duration * 1000);
-  //   // context.seek(0, 2.2471, 0.0807);
-  // };
-
-  // music.move = () => { // 移动
-  //   if (!store.getState().get('music')) {
-  //     return;
-  //   }
-  //   const startTime = 2.909;
-  //   const duration = 0.24;
-  //   context.seek(startTime);
-  //   context.play();
-  //   let timer_move = setTimeout(() => {
-  //     context.stop();
-  //     if (timer_move) timer_move = null;
-  //   }, duration * 1000);
-  //   // context.seek(0, 2.9088, 0.1437);
-  // };
-})();
-
-// eslint-disable-next-line import/no-commonjs
-module.exports = {
-  music
-}
+// 导出为 ES 模块
+export { music };

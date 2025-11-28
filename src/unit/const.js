@@ -1,4 +1,3 @@
-import { List } from 'immutable';
 import i18nConfig from '../../i18n.json';
 
 export const blockShape = {
@@ -53,12 +52,13 @@ export const blankLine = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
 export const maxPoint = 999999;
 
+// 修改点：使用普通数组代替 List
 export const blankMatrix = (() => {
   const matrix = [];
   for (let i = 0; i < 20; i++) {
-    matrix.push(List(blankLine));
+    matrix.push([...blankLine]); // 创建 blankLine 的副本
   }
-  return List(matrix);
+  return matrix;
 })();
 
 export const clearPoints = [100, 300, 700, 1500];

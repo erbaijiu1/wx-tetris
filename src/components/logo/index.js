@@ -1,4 +1,6 @@
-import Taro, { useState, useEffect } from '@tarojs/taro'
+// src/components/logo/index.js
+import Taro from '@tarojs/taro'
+import { useState, useEffect } from 'react' // 从 react 导入 Hooks
 import { View } from '@tarojs/components';
 import cn from 'classnames';
 import propTypes from 'prop-types';
@@ -17,12 +19,13 @@ const styles = {
   l4: 'l4',
 }
 
-const animate = (cur,reset, setStyle, setDisplay ) => {
+const animate = (cur, reset, setStyle, setDisplay) => {
   clearTimeout(Logo.timeout);
   setStyle(styles.r1);
-  setDisplay('none')
+  setDisplay('none');
+  
   if (cur || reset) {
-    setDisplay('none')
+    setDisplay('none');
     return;
   }
 
@@ -34,21 +37,21 @@ const animate = (cur,reset, setStyle, setDisplay ) => {
     Logo.timeout = setTimeout(func, delay);
   };
 
-  const show = (func) => { // 显示
+  const show = (func) => {
     set(() => {
-      setDisplay('block')
+      setDisplay('block');
       if (func) func();
     }, 150);
   };
 
-  const hide = (func) => { // 隐藏
+  const hide = (func) => {
     set(() => {
-      setDisplay('none')
+      setDisplay('none');
       if (func) func();
     }, 150);
   };
 
-  const eyes = (func, delay1, delay2) => { // 龙在眨眼睛
+  const eyes = (func, delay1, delay2) => {
     set(() => {
       setStyle(styles[m + 2]);
       set(() => {
@@ -58,7 +61,7 @@ const animate = (cur,reset, setStyle, setDisplay ) => {
     }, delay1);
   };
 
-  const run = (func) => { // 开始跑步啦！
+  const run = (func) => {
     set(() => {
       setStyle(styles[m + 4]);
       set(() => {
@@ -87,12 +90,12 @@ const animate = (cur,reset, setStyle, setDisplay ) => {
     }, 1000, 1500);
   };
 
-  show(() => { // 忽隐忽现
+  show(() => {
     hide(() => {
       show(() => {
         hide(() => {
           show(() => {
-            dra(); // 开始运动
+            dra();
           });
         });
       });
@@ -103,9 +106,11 @@ const animate = (cur,reset, setStyle, setDisplay ) => {
 const Logo = ({ cur, reset }) => {
   const [style, setStyle] = useState(styles.r1);
   const [display, setDisplay] = useState('none');
+  
   useEffect(() => {
     animate(cur, reset, setStyle, setDisplay);
   }, [cur, reset]);
+  
   return (
     <View className='logo' style={{ display: display }}>
       <View className={cn({ bg: true, 'dragon': true, [style]: true })} />

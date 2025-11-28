@@ -1,7 +1,31 @@
-page {
-  font-size: 20px;
+/* 全局样式重置 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body, html {
   height: 100%;
   width: 100%;
+  overflow: hidden;
+  background-color: #efcc19; // 保持黄色背景
+  font-size: 20px;
   font-family: "HanHei SC","PingHei","PingFang SC","STHeitiSC-Light","Helvetica Neue","Helvetica","Arial",sans-serif;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* 确保 rpx 正确转换 */
+:global {
+  .keyboard {
+    position: absolute !important;
+    bottom: 20rpx !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 300rpx !important;
+  }
+  
+  .keyboard .sbutton {
+    position: absolute !important;
+  }
 }

@@ -1,4 +1,5 @@
-import Taro, { useState, useEffect } from '@tarojs/taro'
+import Taro from '@tarojs/taro'
+import { useState, useEffect } from 'react'; // 从 react 导入 Hooks
 import { View, Text } from '@tarojs/components'
 import cn from 'classnames';
 import propTypes from 'prop-types';
