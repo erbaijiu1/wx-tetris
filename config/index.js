@@ -37,8 +37,8 @@ const config = {
       pxtransform: {
         enable: true,
         config: {
-          designWidth: 750, // 关键配置：添加 designWidth
-          deviceRatio: {    // 关键配置：添加 deviceRatio
+          designWidth: 750,
+          deviceRatio: {
             '640': 2.34 / 2,
             '750': 1,
             '828': 1.81 / 2
@@ -75,11 +75,11 @@ const config = {
           ]
         }
       },
-      pxtransform: { // 关键配置：添加 pxtransform 配置
+      pxtransform: {
         enable: true,
         config: {
-          designWidth: 750, // 关键配置：添加 designWidth
-          deviceRatio: {    // 关键配置：添加 deviceRatio
+          designWidth: 750,
+          deviceRatio: {
             '640': 2.34 / 2,
             '750': 1,
             '828': 1.81 / 2
@@ -95,6 +95,17 @@ const config = {
       }
     },
     webpackChain(chain, webpack) {
+      // 添加 Webpack 配置解决视频组件警告
+      chain.plugin('ignore-webpack-exports-warning').use(webpack.IgnorePlugin, [
+        {
+          resourceRegExp: /taro-video-core\.js/,
+          contextRegExp: /node_modules\/@tarojs\/components\/dist\/components/,
+          checkResource: (resource) => {
+            return /You don't need `webpackExports`/.test(resource);
+          }
+        }
+      ]);
+
       // 配置静态资源处理
       chain.module
         .rule('file')

@@ -1,5 +1,5 @@
 import Taro from '@tarojs/taro'
-import { useState, useEffect } from 'react'; // 从 react 导入 Hooks
+import { useState, useEffect } from 'react';
 import { View } from '@tarojs/components'
 import cn from 'classnames';
 import propTypes from 'prop-types';
@@ -8,14 +8,15 @@ import './index.less';
 
 const style = {
   pause: 'pause',
-  c: 'c'
+  c: 'c',
+  container: 'pause-container'
 }
 
 const setShake = (bool, setPause) => {
-  if (bool && !Pause.timeout) { // 闪烁
+  if (bool && !Pause.timeout) {
     Pause.timeout = setInterval(() => setPause(), 250);
   }
-  if (!bool && Pause.timeout) { // 停止闪烁
+  if (!bool && Pause.timeout) {
     clearInterval(Pause.timeout);
     setPause(false)
     Pause.timeout = null;
@@ -39,9 +40,10 @@ const Pause = ({ data = false }) => {
   useEffect(() => {
     setShake(data, setPause);
   }, [data, setPause])
+  
   return (
-    <View className='pause-container'>
-      <View className={cn( { bg: true, [style.pause]: true, [style.c]: showPause } )} />
+    <View className={cn(style.container)}>
+      <View className={cn({ bg: true, [style.pause]: true, [style.c]: showPause })} />
     </View>
   );
 }

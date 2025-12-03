@@ -14,21 +14,35 @@ export default class Matrix extends BaseClassComponent {
     clearLines: false,
     animateColor: 2,
     isOver: false,
-    overState: [], // 使用普通数组代替 List([])
+    overState: [],
+    nextMatrix: null // 新增：存储下一次的矩阵状态
   };
   
-  componentWillReceiveProps(nextProps) {
+  // ✅ 修复点：替换 componentWillReceiveProps
+  static getDerivedStateFromProps(nextProps, prevState) {
     const clears = isClear(nextProps.matrix);
     const overs = nextProps.reset;
-    this.setState({
+    
+    // 返回状态更新
+    return {
       clearLines: clears,
       isOver: overs,
-    });
-    if (clears && !this.state.clearLines) {
-      this.clearAnimate(clears);
+      nextMatrix: nextProps.matrix // 存储新矩阵
+    };
+  }
+
+  // ✅ 修复点：处理副作用
+  componentDidUpdate(prevProps, prevState) {
+    const { clearLines, isOver } = this.state;
+    
+    // 处理消除行动画
+    if (clearLines && !prevState.clearLines) {
+      this.clearAnimate(clearLines);
     }
-    if (!clears && overs && !this.state.isOver) {
-      this.over(nextProps);
+    
+    // 处理游戏结束
+    if (!clearLines && isOver && !prevState.isOver) {
+      this.over();
     }
   }
   
@@ -43,7 +57,6 @@ export default class Matrix extends BaseClassComponent {
     if (clearLines) {
       const animateColor = this.state.animateColor;
       clearLines.forEach((index) => {
-        // 替换 matrix.set 为不可变更新
         matrix = [
           ...matrix.slice(0, index),
           Array(10).fill(animateColor),
@@ -53,21 +66,19 @@ export default class Matrix extends BaseClassComponent {
     } else if (shape) {
       shape.forEach((m, k1) => {
         m.forEach((n, k2) => {
-          if (n && xy[0] + k1 >= 0) { // 使用 xy[0] 代替 xy.get(0)
+          if (n && xy[0] + k1 >= 0) {
             let line = matrix[xy[0] + k1];
             let color;
-            if (line[xy[1] + k2] === 1 && !clearLines) { // 使用 line[index] 代替 line.get(index)
+            if (line[xy[1] + k2] === 1 && !clearLines) {
               color = 2;
             } else {
               color = 1;
             }
-            // 不可变更新行
             line = [
               ...line.slice(0, xy[1] + k2),
               color,
               ...line.slice(xy[1] + k2 + 1)
             ];
-            // 不可变更新矩阵
             matrix = [
               ...matrix.slice(0, xy[0] + k1),
               line,
@@ -80,16 +91,12 @@ export default class Matrix extends BaseClassComponent {
     return matrix;
   }
   
-  clearAnimate() {
+  clearAnimate(clearLines) {
     const anima = (callback) => {
       t(() => {
-        this.setState({
-          animateColor: 0,
-        });
+        this.setState({ animateColor: 0 });
         t(() => {
-          this.setState({
-            animateColor: 2,
-          });
+          this.setState({ animateColor: 2 });
           if (typeof callback === 'function') {
             callback();
           }
@@ -100,40 +107,35 @@ export default class Matrix extends BaseClassComponent {
       anima(() => {
         anima(() => {
           t(() => {
-            states.clearLines(this.props.matrix, this.state.clearLines);
+            states.clearLines(this.state.nextMatrix, clearLines);
           }, 100);
         });
       });
     });
   }
   
-  over(nextProps) {
-    let overState = this.getResult(nextProps);
-    this.setState({
-      overState,
-    });
+  over() {
+    const matrix = this.getResult();
+    this.setState({ overState: matrix });
 
     const exLine = (index) => {
       if (index <= 19) {
-        // 不可变更新行
-        overState = [
-          ...overState.slice(0, 19 - index),
+        const newOverState = [
+          ...this.state.overState.slice(0, 19 - index),
           [...fillLine],
-          ...overState.slice(20 - index)
+          ...this.state.overState.slice(20 - index)
         ];
+        this.setState({ overState: newOverState });
       } else if (index >= 20 && index <= 39) {
-        overState = [
-          ...overState.slice(0, index - 20),
+        const newOverState = [
+          ...this.state.overState.slice(0, index - 20),
           [...blankLine],
-          ...overState.slice(index - 19)
+          ...this.state.overState.slice(index - 19)
         ];
+        this.setState({ overState: newOverState });
       } else {
         states.overEnd();
-        return;
       }
-      this.setState({
-        overState,
-      });
     };
 
     for (let i = 0; i <= 40; i++) {

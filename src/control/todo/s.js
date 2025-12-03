@@ -3,17 +3,17 @@ import actions from '../../actions';
 
 const down = (store) => {
   store.dispatch(actions.keyboard.music(true));
-  if (store.getState().get('lock')) {
+  if (store.getState().lock) { // ✅ 修复：移除 .get()
     return;
   }
   event.down({
     key: 's',
     once: true,
     callback: () => {
-      if (store.getState().get('lock')) {
+      if (store.getState().lock) { // ✅ 修复：移除 .get()
         return;
       }
-      store.dispatch(actions.music(!store.getState().get('music')));
+      store.dispatch(actions.music(!store.getState().music)); // ✅ 修复：移除 .get()
     },
   });
 };
@@ -24,7 +24,6 @@ const up = (store) => {
     key: 's',
   });
 };
-
 
 export default {
   down,

@@ -6,11 +6,12 @@ export function getNextType() {
   return blockType[Math.floor(Math.random() * len)];
 }
 
-// 方块是否能移到到指定位置
+// 方块是否能移动到指定位置
 export function want(next, matrix) {
   const xy = next.xy;
   const shape = next.shape;
-  const horizontal = shape.get(0).size;
+  const horizontal = shape[0].length; // ✅ 修复点：使用数组长度
+  
   return shape.every((m, k1) => (
     m.every((n, k2) => {
       if (xy[1] < 0) { // left
@@ -26,10 +27,8 @@ export function want(next, matrix) {
         return false;
       }
       if (n) {
-        if (matrix.get(xy[0] + k1).get(xy[1] + k2)) {
-          return false;
-        }
-        return true;
+        // ✅ 修复点：使用普通数组索引
+        return !matrix[xy[0] + k1][xy[1] + k2];
       }
       return true;
     })
@@ -40,6 +39,7 @@ export function want(next, matrix) {
 export function isClear(matrix) {
   const clearLines = [];
   matrix.forEach((m, k) => {
+    // ✅ 修复点：使用普通数组方法
     if (m.every(n => !!n)) {
       clearLines.push(k);
     }
@@ -50,11 +50,18 @@ export function isClear(matrix) {
   return clearLines;
 }
 
-/**
- * @description: 游戏是否结束，判断第一行落下方块为依据
- * @param {*} matrix 展示矩阵
- * @returns {bool}
- */
+// 是否游戏结束
 export function isOver(matrix) {
-  return matrix.get(0).some(n => !!n);
+  // 检查第一行是否有方块
+  return matrix[0].some(n => n);
+}
+
+// 获取当前等级
+export function getLevel(lines) {
+  return Math.floor(lines / 10) + 1;
+}
+
+// 获取当前速度
+export function getSpeed(level) {
+  return level > 6 ? 6 : level;
 }

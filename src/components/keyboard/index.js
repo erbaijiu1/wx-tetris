@@ -1,4 +1,3 @@
-// src/components/keyboard/index.js
 import Taro from '@tarojs/taro'
 import { View } from '@tarojs/components'
 import propTypes from 'prop-types';
@@ -20,86 +19,90 @@ const handleTouchEnd = (key) => {
   todo[key].up(store);
 }
 
-// 使用绝对定位的键盘组件
 const Keyboard = ({ keyboard = {} }) => {
   return (
     <View className='keyboard'>
-      <Sbutton
-        color='blue'
-        size='s1'
-        style={{ top: '0rpx', left: '374rpx' }}
-        label={i18n.rotation[lan]}
-        arrow='translate(0, 63rpx)'
-        position
-        active={keyboard.rotate}
-        onTouchstart={() => handleTouchStart('rotate')}
-        onTouchend={() => handleTouchEnd('rotate')}
-      />
-      <Sbutton
-        color='blue'
-        size='s1'
-        style={{ top: '180rpx', left: '374rpx' }}
-        label={i18n.down[lan]}
-        arrow='translate(0,-70rpx) rotate(180deg)'
-        active={keyboard.down}
-        onTouchstart={() => handleTouchStart('down')}
-        onTouchend={() => handleTouchEnd('down')}
-      />
-      <Sbutton
-        color='blue'
-        size='s1'
-        style={{ top: '90rpx', left: '284rpx' }}
-        label={i18n.left[lan]}
-        arrow='translate(60rpx, -12rpx) rotate(270deg)'
-        active={keyboard.left}
-        onTouchstart={() => handleTouchStart('left')}
-        onTouchend={() => handleTouchEnd('left')}
-      />
-      <Sbutton
-        color='blue'
-        size='s1'
-        style={{ top: '90rpx', left: '464rpx' }}
-        label={i18n.right[lan]}
-        arrow='translate(-60rpx, -12rpx) rotate(90deg)'
-        active={keyboard.right}
-        onTouchstart={() => handleTouchStart('right')}
-        onTouchend={() => handleTouchEnd('right')}
-      />
+      {/* 游戏区域按钮 */}
+      <View className='game-buttons'>
+        <View className='row'>
+          <Sbutton
+            color='blue'
+            size='s1'
+            label={i18n.left[lan]}
+            arrow='translate(60rpx, -12rpx) rotate(270deg)'
+            active={keyboard.left}
+            onTouchStart={() => handleTouchStart('left')}
+            onTouchEnd={() => handleTouchEnd('left')}
+          />
+          <Sbutton
+            color='blue'
+            size='s1'
+            label={i18n.right[lan]}
+            arrow='translate(-60rpx, -12rpx) rotate(90deg)'
+            active={keyboard.right}
+            onTouchStart={() => handleTouchStart('right')}
+            onTouchEnd={() => handleTouchEnd('right')}
+          />
+        </View>
+        
+        <View className='row'>
+          <Sbutton
+            color='blue'
+            size='s1'
+            label={i18n.down[lan]}
+            arrow='translate(0,-70rpx) rotate(180deg)'
+            active={keyboard.down}
+            onTouchStart={() => handleTouchStart('down')}
+            onTouchEnd={() => handleTouchEnd('down')}
+          />
+          <Sbutton
+            color='blue'
+            size='s1'
+            label={i18n.rotation[lan]}
+            arrow='translate(0, 63rpx)'
+            active={keyboard.rotate}
+            onTouchStart={() => handleTouchStart('rotate')}
+            onTouchEnd={() => handleTouchEnd('rotate')}
+          />
+        </View>
+      </View>
+      
+      {/* 底部控制面板 */}
+      <View className='control-panel'>
+        <Sbutton
+          color='green'
+          size='s2'
+          label={`${i18n.sound[lan]}(S)`}
+          active={keyboard.music}
+          onTouchStart={() => handleTouchStart('s')}
+          onTouchEnd={() => handleTouchEnd('s')}
+        />
+        <Sbutton
+          color='green'
+          size='s2'
+          label={`${i18n.pause[lan]}(P)`}
+          active={keyboard.pause}
+          onTouchStart={() => handleTouchStart('p')}
+          onTouchEnd={() => handleTouchEnd('p')}
+        />
+        <Sbutton
+          color='red'
+          size='s2'
+          label={`${i18n.reset[lan]}(R)`}
+          active={keyboard.reset}
+          onTouchStart={() => handleTouchStart('r')}
+          onTouchEnd={() => handleTouchEnd('r')}
+        />
+      </View>
+      
+      {/* 操作提示 */}
       <Sbutton
         color='blue'
         size='s0'
-        style={{ top: '100rpx', left: '52rpx' }}
         label={`${i18n.drop[lan]} (SPACE)`}
         active={keyboard.drop}
-        onTouchstart={() => handleTouchStart('space')}
-        onTouchend={() => handleTouchEnd('space')}
-      />
-      <Sbutton
-        color='red'
-        size='s2'
-        style={{ top: '0rpx', left: '196rpx' }}
-        label={`${i18n.reset[lan]}(R)`}
-        active={keyboard.reset}
-        onTouchstart={() => handleTouchStart('r')}
-        onTouchend={() => handleTouchEnd('r')}
-      />
-      <Sbutton
-        color='green'
-        size='s2'
-        style={{ top: '0rpx', left: '106rpx' }}
-        label={`${i18n.sound[lan]}(S)`}
-        active={keyboard.music}
-        onTouchstart={() => handleTouchStart('s')}
-        onTouchend={() => handleTouchEnd('s')}
-      />
-      <Sbutton
-        color='green'
-        size='s2'
-        style={{ top: '0rpx', left: '16rpx' }}
-        label={`${i18n.pause[lan]}(P)`}
-        active={keyboard.pause}
-        onTouchstart={() => handleTouchStart('p')}
-        onTouchend={() => handleTouchEnd('p')}
+        onTouchStart={() => handleTouchStart('space')}
+        onTouchEnd={() => handleTouchEnd('space')}
       />
     </View>
   );

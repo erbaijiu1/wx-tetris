@@ -73,7 +73,6 @@ class Index extends Component {
   }
 }
 
-// 使用 connect 函数而不是装饰器
 const mapStateToProps = (state) => ({
   pause: state.get ? state.get('pause') : state.pause,
   music: state.get ? state.get('music') : state.music,
@@ -91,13 +90,11 @@ const mapStateToProps = (state) => ({
   keyboard: state.get ? state.get('keyboard') : state.keyboard,
 })
 
-export default connect(mapStateToProps)(Index)
-
-// 保持 prop-types 验证
+// ✅ 修复点：matrix 类型改为 array
 Index.propTypes = {
   music: propTypes.bool.isRequired,
   pause: propTypes.bool.isRequired,
-  matrix: propTypes.object.isRequired,
+  matrix: propTypes.array.isRequired, // ✅ 从 object 改为 array
   next: propTypes.string.isRequired,
   cur: propTypes.object,
   dispatch: propTypes.func.isRequired,
@@ -111,3 +108,5 @@ Index.propTypes = {
   drop: propTypes.bool.isRequired,
   keyboard: propTypes.object.isRequired,
 }
+
+export default connect(mapStateToProps)(Index)

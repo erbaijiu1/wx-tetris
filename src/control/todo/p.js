@@ -9,11 +9,11 @@ const down = (store) => {
     once: true,
     callback: () => {
       const state = store.getState();
-      if (state.get('lock')) {
+      if (state.lock) { // ✅ 修复：移除 .get()
         return;
       }
-      const cur = state.get('cur');
-      const isPause = state.get('pause');
+      const cur = state.cur; // ✅ 修复：移除 .get()
+      const isPause = state.pause; // ✅ 修复：移除 .get()
       if (cur !== null) { // 暂停
         states.pause(!isPause);
       } else { // 新的开始
@@ -29,7 +29,6 @@ const up = (store) => {
     key: 'p',
   });
 };
-
 
 export default {
   down,

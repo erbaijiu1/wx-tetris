@@ -1,20 +1,59 @@
+// 优化按键布局 - 与其他控制按钮保持一致
 .pause-container {
-  width: 20px;
-  height: 18px;
-  transform: scale(0.5);
+  position: absolute;
+  right: 20rpx;
+  bottom: 100rpx;
+  width: 100rpx;
+  height: 100rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  
+  // 与其他按钮统一大小
+  @media (max-width: 375px) {
+    width: 80rpx;
+    height: 80rpx;
+  }
 }
+
 .bg {
   display: block;
-  width: 28px;
-  height: 48px;
+  width: 100%;
+  height: 100%;
   background-image: url('../../asset/img.png');
   background-repeat: no-repeat;
+  background-size: cover;
+  transition: transform 0.1s;
+  
+  // 悬停效果
+  &:active {
+    transform: scale(0.95);
+  }
 }
+
 .pause {
-  width: 40px;
-  height: 36px;
+  width: 100%;
+  height: 100%;
   background-position: -200px -150px;
+  
   &.c {
     background-position: -150px -150px;
+    animation: blink 0.5s infinite;
+  }
+}
+
+// 闪烁动画
+@keyframes blink {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+// 响应式调整
+@media (max-width: 414px) {
+  .pause-container {
+    right: 15rpx;
+    bottom: 80rpx;
   }
 }

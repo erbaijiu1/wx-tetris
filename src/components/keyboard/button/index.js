@@ -14,18 +14,21 @@ const style = {
   s2: 's2',
   position: 'position'
 }
-const Sbutton = ({ active, color, size, top, left, label, position, arrow }) => {
+
+const Sbutton = (props) => {
   return (
     <View
-      className={cn({ 'button': true, [style[color]]: true, [style[size]]: true })}
-      style={{ top, left }}
-      ontouchstart={() => this.props.onTouchstart()}
-      ontouchend={() => this.props.onTouchend()}
-
+      className={cn({ 
+        'button': true, 
+        [style[props.color]]: true, 
+        [style[props.size]]: true 
+      })}
+      onTouchStart={props.onTouchStart}
+      onTouchEnd={props.onTouchEnd}
     >
-      <View className={cn({ 'active': active, 'i': true })} />
-      { size === 's1' && <Text style={{ transform: `${arrow} scale(1,2)` }} className='em' /> }
-      <View className={cn({ [style.position]: position, 'span': true })}>{label}</View>
+      <View className={cn({ 'active': props.active, 'i': true })} />
+      { props.size === 's1' && <Text style={{ transform: `${props.arrow} scale(1,2)` }} className='em' /> }
+      <View className={cn({ [style.position]: props.position, 'span': true })}>{props.label}</View>
     </View>
   );
 }
@@ -33,12 +36,13 @@ const Sbutton = ({ active, color, size, top, left, label, position, arrow }) => 
 Sbutton.propTypes = {
   color: propTypes.string.isRequired,
   size: propTypes.string.isRequired,
-  top: propTypes.string.isRequired,
-  left: propTypes.string.isRequired,
   label: propTypes.string.isRequired,
   position: propTypes.bool,
   arrow: propTypes.string,
   active: propTypes.bool.isRequired,
+  onTouchStart: propTypes.func,
+  onTouchEnd: propTypes.func,
+  style: propTypes.object,
 };
 
 export default BaseFunctionComponent(Sbutton);

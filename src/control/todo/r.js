@@ -4,10 +4,15 @@ import actions from '../../actions';
 
 const down = (store) => {
   store.dispatch(actions.keyboard.reset(true));
-  if (store.getState().get('lock')) {
+  
+  // ✅ 修复点：完全移除 .get() 调用
+  const state = store.getState();
+  
+  if (state.lock) {
     return;
   }
-  if (store.getState().get('cur') !== null) {
+  
+  if (state.cur !== null) {
     event.down({
       key: 'r',
       once: true,
@@ -20,7 +25,7 @@ const down = (store) => {
       key: 'r',
       once: true,
       callback: () => {
-        if (store.getState().get('lock')) {
+        if (state.lock) {
           return;
         }
         states.start();
